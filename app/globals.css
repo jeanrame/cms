@@ -1,0 +1,27 @@
+@import "tailwindcss";
+
+:root {
+  --background: #f3efe8;
+  --foreground: #1c1917;
+  --muted: #57534e;
+  --line: #e4ddd3;
+  --paper: #fffcf8;
+  /* Cámbialo por el color de cada sitio. */
+  --accent: #1c1917;
+}
+
+body {
+  background: white;
+  color: var(--foreground);
+  font-family: "Segoe UI", sans-serif;
+}
+
+.site {
+  min-height: 100dvh;
+  background: var(--background);
+  color: var(--foreground);
+}
+
+.site-serif {
+  font-family: Georgia, "Times New Roman", serif;
+}

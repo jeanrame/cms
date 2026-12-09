@@ -1,0 +1,35 @@
+import type { Metadata } from "next";
+import { LibraryUpload } from "@/components/admin/library-upload";
+import { EmptyState, PageHeader } from "@/components/admin/ui";
+import { requireSession } from "@/cms/session";
+import { store } from "@/cms/store";
+import { canWrite, formatWhen } from "@/cms/text";
+
+export const metadata: Metadata = { title: "Medios" };
+
+export default async function MediaPage() {
+  const session = await requireSession();
+  const media = await store().listMedia();
+
+  return (
+    <>
+      <PageHeader title="Medios" description="Archivos que puedes usar como portada. JPG, PNG, WebP o GIF, hasta 8 MB." />
+      {canWrite(session.role) ? <LibraryUpload /> : null}
+      {!media.length ? (
+        <EmptyState>La biblioteca está vacía.</EmptyState>
+      ) : (
+        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {media.map((asset) => (
+            <li key={asset.id} className="overflow-hidden rounded-lg border border-zinc-200 bg-white">
+              <img src={asset.url} alt={asset.alt || "Archivo"} className="h-40 w-full object-cover" />
+              <div className="px-3 py-2">
+                <p className="truncate text-sm text-zinc-800">{asset.alt || "Sin texto alterno"}</p>
+                <p className="text-xs text-zinc-500">{formatWhen(asset.createdAt)}</p>
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+    </>
+  );
+}
