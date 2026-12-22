@@ -82,6 +82,7 @@ export function parseResource(resource: Resource, formData: FormData): ActionRes
       const id = read(formData, `${field.name}__id`);
       const url = read(formData, `${field.name}__url`);
       const alt = read(formData, `${field.name}__alt`);
+      if (alt.length > 180) return { ok: false, error: "El texto alternativo admite máximo 180 caracteres." };
       if (field.required && !url) return { ok: false, error: `${field.label} es obligatorio.` };
       data[field.name] = url ? { id, url, alt } : null;
       if (field.name === "cover") coverId = id || null;

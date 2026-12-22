@@ -1,13 +1,18 @@
 import Link from "next/link";
 import { collectionModules, site } from "@/cms/config";
-import { publicSiteName, readSettings } from "@/cms/content";
+import { publicSiteName, readSections, readSettings } from "@/cms/content";
+import { sectionIsOn } from "@/cms/sections";
 import { text } from "@/cms/text";
 
 export async function SiteHeader() {
-  const name = await publicSiteName();
+  const [name, sections] = await Promise.all([publicSiteName(), readSections()]);
   const links = [
-    ...collectionModules().map((module) => ({ href: module.path, label: module.label })),
-    ...(site.modules.leads.enabled ? [{ href: site.modules.leads.path, label: site.modules.leads.label }] : []),
+    ...collectionModules()
+      .filter((module) => sectionIsOn(sections, module.key))
+      .map((module) => ({ href: module.path, label: module.label })),
+    ...(site.modules.leads.enabled && sectionIsOn(sections, "leads")
+      ? [{ href: site.modules.leads.path, label: site.modules.leads.label }]
+      : []),
   ];
   return (
     <header className="border-b border-[var(--line)]">

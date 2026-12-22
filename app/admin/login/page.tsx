@@ -7,8 +7,13 @@ import { isSupabaseConfigured } from "@/lib/supabase/env";
 
 export const metadata: Metadata = { title: "Entrar" };
 
-export default async function LoginPage() {
+export default async function LoginPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ error?: string }>;
+}) {
   if (await getSession()) redirect("/admin");
+  const { error } = await searchParams;
   return (
     <main className="flex min-h-dvh items-center justify-center bg-zinc-50 px-4">
       <div className="w-full max-w-sm rounded-xl border border-zinc-200 bg-white p-6 shadow-sm">
@@ -17,6 +22,9 @@ export default async function LoginPage() {
         <p className="mt-1 mb-6 text-sm text-zinc-500">
           {isSupabaseConfigured ? "Entra con tu cuenta del equipo." : "Modo local, antes de conectar Supabase."}
         </p>
+        {error === "enlace" ? (
+          <p className="mb-4 text-sm text-red-600">El enlace venció o no es válido. Pide que te lo reenvíen desde Usuarios.</p>
+        ) : null}
         <LoginForm remote={isSupabaseConfigured} />
       </div>
     </main>

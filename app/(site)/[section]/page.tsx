@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { moduleBySection } from "@/cms/config";
-import { listPublished } from "@/cms/content";
+import { listPublished, readSections } from "@/cms/content";
+import { sectionIsOn } from "@/cms/sections";
 import { EntryCard } from "@/components/site/entry-card";
 
 type Params = { section: string };
@@ -16,6 +17,7 @@ export default async function SectionPage({ params }: { params: Promise<Params> 
   const { section } = await params;
   const module = moduleBySection(section);
   if (!module) notFound();
+  if (!sectionIsOn(await readSections(), module.key)) notFound();
   const entries = await listPublished(module.entryType);
 
   return (

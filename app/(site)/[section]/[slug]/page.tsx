@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { moduleBySection } from "@/cms/config";
-import { coverOf, getPublished } from "@/cms/content";
+import { coverOf, getPublished, readSections } from "@/cms/content";
+import { sectionIsOn } from "@/cms/sections";
+import { entryMetadata } from "@/cms/seo";
 import { formatDate, text } from "@/cms/text";
 import { EntryBody } from "@/components/site/entry-card";
 
@@ -12,16 +14,14 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   const { section, slug } = await params;
   const module = moduleBySection(section);
   const entry = module ? await getPublished(module.entryType, slug) : null;
-  return {
-    title: text(entry?.data.title) || module?.label || "Página",
-    description: text(entry?.data.summary) || undefined,
-  };
+  return entryMetadata(entry?.data, module?.label || "Página");
 }
 
 export default async function EntryPage({ params }: { params: Promise<Params> }) {
   const { section, slug } = await params;
   const module = moduleBySection(section);
   if (!module) notFound();
+  if (!sectionIsOn(await readSections(), module.key)) notFound();
   const entry = await getPublished(module.entryType, slug);
   if (!entry) notFound();
   const cover = coverOf(entry);

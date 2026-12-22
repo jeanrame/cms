@@ -106,7 +106,11 @@ export function Notice({ tone = "neutral", children }: { tone?: "neutral" | "red
     green: "border-emerald-200 bg-emerald-50 text-emerald-800",
     amber: "border-amber-200 bg-amber-50 text-amber-900",
   };
-  return <div className={cn("rounded-md border px-3 py-2 text-sm", tones[tone])}>{children}</div>;
+  return (
+    <div role={tone === "red" ? "alert" : tone === "green" ? "status" : undefined} className={cn("rounded-md border px-3 py-2 text-sm", tones[tone])}>
+      {children}
+    </div>
+  );
 }
 
 export function Badge({ tone = "neutral", children }: { tone?: "neutral" | "green" | "amber" | "blue"; children: ReactNode }) {

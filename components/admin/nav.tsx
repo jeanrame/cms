@@ -9,7 +9,7 @@ export type NavSection = { title?: string; items: { href: string; label: string;
 export function AdminNav({ sections }: { sections: NavSection[] }) {
   const pathname = usePathname();
   return (
-    <nav className="flex-1 space-y-5 overflow-y-auto px-3 py-4">
+    <nav className="min-h-0 flex-1 space-y-5 overflow-y-auto px-3 py-4">
       {sections.map((section) => (
         <div key={section.title ?? section.items[0]?.href}>
           {section.title ? (

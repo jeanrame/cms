@@ -12,9 +12,12 @@ Esta carpeta es la base. Al crear otra página web, parte de aquí. No copies el
 ## Cómo agregar un tipo de contenido
 
 1. En `cms/config.ts`, dentro de `modules`, agrega una entrada con `entryType` nuevo y `path` que no sea `/contacto`.
-2. Si ese `entryType` no es `project`, `post` ni `event`, `cms/resources.ts` ya arma un formulario con título, slug, estado, resumen, texto, portada y orden. Añade campos extra en `builtInResources` solo cuando hagan falta.
-3. No crees una tabla. `entryType` se guarda en `cms_entries`.
-4. La lista y la ficha públicas salen de `app/(site)/[section]`. Cambia el diseño ahí si este sitio se ve distinto; no dupliques la ruta.
+2. Si ese `entryType` no es `project`, `post` ni `event`, `cms/resources.ts` ya arma un formulario con título, slug, estado, resumen, texto, portada y campos SEO. Añade campos extra en `builtInResources` solo cuando hagan falta.
+3. El orden público sale de la lista del panel (arrastrar o Subir/Bajar), también desde Inicio. La portada muestra los primeros publicados de esa lista. No agregues un campo numérico de orden. `sort` en `cms_entries` guarda esa posición.
+4. No crees una tabla. `entryType` se guarda en `cms_entries`.
+5. La lista y la ficha públicas salen de `app/(site)/[section]`. Cambia el diseño ahí si este sitio se ve distinto; no dupliques la ruta.
+
+Cada imagen tiene texto alternativo en el formulario y en Medios. Inicio puede llevar un video MP4 o WebM de hasta 20 MB. El sitio y cada ficha tienen campos SEO; la página SEO del panel define el título, la descripción y la imagen al compartir. Secciones enciende o apaga cada módulo público; la lista sale de `cms/config.ts`. Los avisos de guardado usan `?aviso=` (`guardado`, `eliminado`, `mensaje`, `usuario`).
 
 `path` tiene que coincidir con lo que quieres en el navegador (`/archivo` produce `/archivo` y `/archivo/mi-slug`).
 
@@ -24,7 +27,7 @@ Esta carpeta es la base. Al crear otra página web, parte de aquí. No copies el
 
 ## Datos
 
-Sin variables de Supabase el panel usa `data/cms.json` y la contraseña de `.env.local`. Con `NEXT_PUBLIC_SUPABASE_URL` y `NEXT_PUBLIC_SUPABASE_ANON_KEY` usa la base. La migración es `supabase/migrations/0001_cms.sql`. No la partas por sitio: un recurso nuevo no la necesita.
+Sin variables de Supabase el panel usa `data/cms.json` y la contraseña de `.env.local`. Con `NEXT_PUBLIC_SUPABASE_URL` y `NEXT_PUBLIC_SUPABASE_ANON_KEY` usa la base. Las migraciones son `supabase/migrations/0001_cms.sql`, `0002_seo_media.sql` y `0003_service_role_and_lead_delete.sql`. Córrelas en ese orden. No las partas por sitio: un recurso nuevo no las necesita.
 
 ## Roles
 

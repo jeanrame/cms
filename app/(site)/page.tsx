@@ -1,18 +1,37 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { collectionModules, site } from "@/cms/config";
-import { listPublished, publicSiteName, readPage } from "@/cms/content";
+import { listPublished, publicSiteName, readPage, readSections } from "@/cms/content";
+import { homePreviewCount } from "@/cms/home";
+import { sectionIsOn } from "@/cms/sections";
 import { mediaValue, text } from "@/cms/text";
 import { EntryCard } from "@/components/site/entry-card";
 
+export async function generateMetadata(): Promise<Metadata> {
+  const [home, seo, name] = await Promise.all([readPage("home"), readPage("seo"), publicSiteName()]);
+  const pageTitle = text(home?.data.seo_title);
+  const siteTitle = text(seo?.data.title) || name;
+  const description = text(home?.data.seo_description) || text(seo?.data.description) || text(home?.data.subtitle) || undefined;
+  return {
+    title: { absolute: pageTitle || siteTitle },
+    description,
+  };
+}
+
 export default async function HomePage() {
-  const [home, name] = await Promise.all([readPage("home"), publicSiteName()]);
+  const [home, name, sections] = await Promise.all([readPage("home"), publicSiteName(), readSections()]);
   const data = home?.data ?? {};
   const cover = mediaValue(data.cover);
-  const projects = site.modules.projects.enabled ? await listPublished(site.modules.projects.entryType) : [];
-  const featured = projects.filter((entry) => entry.data.featured === true);
-  const shown = (featured.length ? featured : projects).slice(0, 3);
-  const posts = site.modules.posts.enabled ? (await listPublished(site.modules.posts.entryType)).slice(0, 2) : [];
-  const nextEvent = site.modules.events.enabled ? (await listPublished(site.modules.events.entryType))[0] : null;
+  const video = mediaValue(data.hero_video);
+  const projectsOn = site.modules.projects.enabled && sectionIsOn(sections, "projects");
+  const postsOn = site.modules.posts.enabled && sectionIsOn(sections, "posts");
+  const eventsOn = site.modules.events.enabled && sectionIsOn(sections, "events");
+  const projects = projectsOn ? await listPublished(site.modules.projects.entryType) : [];
+  const shown = projects.slice(0, homePreviewCount(site.modules.projects.entryType));
+  const posts = postsOn
+    ? (await listPublished(site.modules.posts.entryType)).slice(0, homePreviewCount(site.modules.posts.entryType))
+    : [];
+  const nextEvent = eventsOn ? (await listPublished(site.modules.events.entryType))[0] ?? null : null;
 
   return (
     <main>
@@ -22,7 +41,13 @@ export default async function HomePage() {
           <h1 className="site-serif mt-3 text-5xl leading-tight md:text-6xl">{text(data.title) || name}</h1>
           {text(data.subtitle) ? <p className="mt-5 max-w-xl text-lg leading-relaxed text-[var(--muted)]">{text(data.subtitle)}</p> : null}
         </div>
-        {cover ? <img src={cover.url} alt={cover.alt || name} className="aspect-[4/5] w-full object-cover" /> : <div className="hidden aspect-[4/5] bg-[var(--line)] md:block" />}
+        {video ? (
+          <video src={video.url} muted playsInline controls className="aspect-[4/5] w-full bg-black object-cover" />
+        ) : cover ? (
+          <img src={cover.url} alt={cover.alt || name} className="aspect-[4/5] w-full object-cover" />
+        ) : (
+          <div className="hidden aspect-[4/5] bg-[var(--line)] md:block" />
+        )}
       </section>
 
       {shown.length ? (

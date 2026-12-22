@@ -2,13 +2,15 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ContactForm } from "@/app/(site)/contacto/contact-form";
 import { site } from "@/cms/config";
-import { readSettings } from "@/cms/content";
+import { readSections, readSettings } from "@/cms/content";
+import { sectionIsOn } from "@/cms/sections";
 import { text } from "@/cms/text";
 
 export const metadata: Metadata = { title: site.modules.leads.label };
 
 export default async function ContactPage({ searchParams }: { searchParams: Promise<{ enviado?: string }> }) {
   if (!site.modules.leads.enabled) notFound();
+  if (!sectionIsOn(await readSections(), "leads")) notFound();
   const [query, settings] = await Promise.all([searchParams, readSettings()]);
   return (
     <main className="mx-auto grid max-w-5xl gap-12 px-5 py-14 md:grid-cols-[0.8fr_1.2fr]">

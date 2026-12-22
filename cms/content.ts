@@ -1,6 +1,7 @@
 import "server-only";
 
 import { siteNameFrom } from "@/cms/resources";
+import { sectionsFrom } from "@/cms/sections";
 import { sortEntries, store, storeMode } from "@/cms/store";
 import type { Entry, PageDoc } from "@/cms/types";
 
@@ -42,6 +43,11 @@ export async function readSettings() {
 
 export async function publicSiteName() {
   return siteNameFrom(await readSettings());
+}
+
+export async function readSections() {
+  const page = await readPage("sections");
+  return sectionsFrom(page?.data);
 }
 
 export function coverOf(entry: Entry) {

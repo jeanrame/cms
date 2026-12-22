@@ -40,7 +40,6 @@ function seed(): FileShape {
           },
           location: "Ciudad de México",
           year: new Date().getFullYear(),
-          featured: true,
         },
         createdAt: stamp,
         updatedAt: stamp,
@@ -148,6 +147,21 @@ export const localStore = {
     await write(data);
   },
 
+  async saveOrder(type: string, ids: string[]) {
+    const data = await read();
+    const rank = new Map(ids.map((id, index) => [id, index]));
+    const stamp = now();
+    for (const entry of data.entries) {
+      if (entry.type !== type) continue;
+      const next = rank.get(entry.id);
+      if (next === undefined) continue;
+      entry.sort = next;
+      entry.updatedAt = stamp;
+    }
+    await write(data);
+    return { ok: true as const };
+  },
+
   async getPage(key: string) {
     const data = await read();
     return data.pages[key] ?? null;
@@ -187,6 +201,15 @@ export const localStore = {
     await write(data);
   },
 
+  async deleteLead(id: string) {
+    const data = await read();
+    const next = data.leads.filter((item) => item.id !== id);
+    if (next.length === data.leads.length) return { ok: false as const, error: "Ese mensaje ya no existe." };
+    data.leads = next;
+    await write(data);
+    return { ok: true as const };
+  },
+
   async listMedia() {
     const data = await read();
     return [...data.media].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
@@ -202,6 +225,15 @@ export const localStore = {
       mime: asset.mime,
       createdAt: asset.createdAt,
     });
+    await write(data);
+    return { ok: true as const };
+  },
+
+  async updateMediaAlt(id: string, alt: string) {
+    const data = await read();
+    const asset = data.media.find((item) => item.id === id);
+    if (!asset) return { ok: false as const, error: "Esa imagen ya no está en la biblioteca." };
+    asset.alt = alt;
     await write(data);
     return { ok: true as const };
   },

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { setLeadStatus } from "@/app/admin/content-actions";
+import { DeleteLeadButton } from "@/components/admin/delete-lead-button";
 import { Badge, ButtonLink, EmptyState, PageHeader, Select } from "@/components/admin/ui";
 import { site } from "@/cms/config";
 import { requireSession } from "@/cms/session";
@@ -25,7 +26,7 @@ export default async function LeadsPage() {
     <>
       <PageHeader
         title="Mensajes"
-        description="Llegan desde el formulario de contacto."
+        description="Llegan desde el formulario de contacto. Un editor puede cambiar el estado o eliminar un mensaje."
         actions={<ButtonLink href="/admin/leads/csv" variant="outline">Descargar CSV</ButtonLink>}
       />
       {!leads.length ? (
@@ -46,17 +47,20 @@ export default async function LeadsPage() {
               </div>
               <p className="mt-3 whitespace-pre-wrap text-sm leading-relaxed text-zinc-800">{lead.message}</p>
               {editable ? (
-                <form action={setLeadStatus} className="mt-3 flex items-center gap-2">
-                  <input type="hidden" name="id" value={lead.id} />
-                  <Select name="status" defaultValue={lead.status} aria-label={`Estado de ${lead.name}`} className="max-w-48">
-                    {Object.entries(LEAD_LABELS).map(([value, label]) => (
-                      <option key={value} value={value}>{label}</option>
-                    ))}
-                  </Select>
-                  <button type="submit" className="text-sm font-medium text-zinc-700 underline-offset-2 hover:underline">
-                    Actualizar
-                  </button>
-                </form>
+                <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+                  <form action={setLeadStatus} className="flex items-center gap-2">
+                    <input type="hidden" name="id" value={lead.id} />
+                    <Select name="status" defaultValue={lead.status} aria-label={`Estado de ${lead.name}`} className="max-w-48">
+                      {Object.entries(LEAD_LABELS).map(([value, label]) => (
+                        <option key={value} value={value}>{label}</option>
+                      ))}
+                    </Select>
+                    <button type="submit" className="text-sm font-medium text-zinc-700 underline-offset-2 hover:underline">
+                      Actualizar
+                    </button>
+                  </form>
+                  <DeleteLeadButton id={lead.id} name={lead.name} />
+                </div>
               ) : null}
             </li>
           ))}

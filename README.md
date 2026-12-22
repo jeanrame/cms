@@ -7,11 +7,12 @@ Toma la estructura del CMS de IHO (recursos declarados en un solo lugar, roles, 
 ## Qué incluye
 
 - Panel en `/admin` con lector, editor y administrador.
-- Inicio y ajustes del sitio.
+- Inicio, con imagen y video de portada, y ajustes del sitio.
+- Interruptores para mostrar u ocultar cada sección pública. Salen de los módulos activos en `cms/config.ts`.
 - Módulos opcionales: proyectos, noticias, eventos y formulario de contacto.
 - Biblioteca de imágenes.
-- Mensajes con estado y descarga CSV.
-- Invitaciones por correo cuando hay Supabase.
+- Mensajes con estado, eliminación y descarga CSV.
+- Invitaciones por correo cuando hay Supabase. Al abrir el enlace, la persona elige su contraseña. Si el correo no llega, se puede reenviar o copiar el enlace.
 - Modo local para probar antes de tener base de datos.
 
 ## Probar en este equipo
@@ -29,9 +30,9 @@ Ese modo guarda en `data/cms.json` y en `public/uploads`. No lo uses en un sitio
 ## Conectar Supabase
 
 1. Crea un proyecto en Supabase.
-2. En el SQL Editor, ejecuta `supabase/migrations/0001_cms.sql`.
+2. En el SQL Editor, ejecuta en orden `supabase/migrations/0001_cms.sql`, `0002_seo_media.sql` y `0003_service_role_and_lead_delete.sql`.
 3. En Authentication, desactiva el registro público. Crea el primer usuario a mano: esa cuenta queda como administrador. Las siguientes entran como lectores hasta que un administrador les cambie el rol.
-4. En Authentication → URL Configuration, agrega la URL del sitio y `https://tu-dominio/admin/auth/callback`.
+4. En Authentication → URL Configuration, agrega la URL del sitio, `https://tu-dominio/admin/auth/callback` y `https://tu-dominio/admin/auth/confirm`. El enlace del correo abre la primera; el enlace copiado desde Usuarios abre la segunda. Las dos llevan a elegir contraseña.
 5. Llena en el hosting:
 
 ```
@@ -73,4 +74,4 @@ Para capturar otro idioma, suma el código en `site.locales` (por ejemplo `"en"`
 | `cms/resources.ts` | Campos y columnas del panel |
 | `app/(site)` | Páginas públicas |
 | `app/admin` | Panel |
-| `supabase/migrations/0001_cms.sql` | Tablas, permisos y bucket `cms-media` |
+| `supabase/migrations/` | Tablas, SEO, permisos de la clave de servicio y borrado de mensajes |

@@ -13,13 +13,6 @@ export function store() {
   return isSupabaseConfigured ? remoteStore : localStore;
 }
 
-export function sortEntries(type: string, entries: Entry[]) {
-  const copy = [...entries];
-  if (type === "event") {
-    return copy.sort((a, b) => String(a.data.starts_at ?? "").localeCompare(String(b.data.starts_at ?? "")));
-  }
-  if (type === "post") {
-    return copy.sort((a, b) => String(b.data.published_at ?? "").localeCompare(String(a.data.published_at ?? "")));
-  }
-  return copy.sort((a, b) => a.sort - b.sort || b.updatedAt.localeCompare(a.updatedAt));
+export function sortEntries(_type: string, entries: Entry[]) {
+  return [...entries].sort((a, b) => a.sort - b.sort || a.createdAt.localeCompare(b.createdAt));
 }

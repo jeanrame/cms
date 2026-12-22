@@ -76,6 +76,38 @@ export async function signIn(_prev: ActionResult | null, formData: FormData): Pr
   redirect("/admin");
 }
 
+export async function setPassword(_prev: ActionResult | null, formData: FormData): Promise<ActionResult> {
+  const password = String(formData.get("password") ?? "");
+  const confirm = String(formData.get("confirm") ?? "");
+  if (password.length < 8) return { ok: false, error: "Usa al menos 8 caracteres." };
+  if (password !== confirm) return { ok: false, error: "Las dos contraseñas tienen que coincidir." };
+  if (!isSupabaseConfigured) return { ok: false, error: "Supabase no está configurado." };
+
+  const supabase = await createSupabaseServerClient();
+  const { data } = await supabase.auth.getUser();
+  if (!data.user) return { ok: false, error: "El enlace venció. Pide que te lo reenvíen desde Usuarios." };
+
+  const { error } = await supabase.auth.updateUser({ password });
+  if (error) {
+    const text = error.message.toLowerCase();
+    if (text.includes("weak") || text.includes("length") || text.includes("at least") || text.includes("short")) {
+      return { ok: false, error: "Esa contraseña es demasiado corta o débil. Prueba con otra." };
+    }
+    return { ok: false, error: "No se pudo guardar la contraseña. Vuelve a abrir el enlace del correo." };
+  }
+
+  const { data: profile } = await supabase
+    .from("cms_profiles")
+    .select("active")
+    .eq("id", data.user.id)
+    .maybeSingle();
+  if (!(profile as { active: boolean } | null)?.active) {
+    await supabase.auth.signOut();
+    return { ok: false, error: "Esta cuenta no tiene acceso al CMS." };
+  }
+  redirect("/admin");
+}
+
 export async function signOut() {
   if (!isSupabaseConfigured) await clearLocalSession();
   else await (await createSupabaseServerClient()).auth.signOut();
